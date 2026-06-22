@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Calculadora</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { display: flex; justify-content: center; align-items: center;
+           min-height: 100vh; background: #13131f; font-family: sans-serif; }
+    .calc { background: #1e1e2e; border-radius: 16px; padding: 24px; width: 300px; }
+    .display { background: #0d0d1a; border-radius: 10px; padding: 16px 20px;
+               margin-bottom: 16px; text-align: right; }
+    .display .expr { font-size: 13px; color: #888; min-height: 18px; font-family: monospace; }
+    .display .val  { font-size: 32px; color: #fff; font-family: monospace; word-break: break-all; }
+    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .btn { border: none; border-radius: 10px; height: 60px; font-size: 18px;
+           cursor: pointer; font-weight: 500; transition: transform 0.1s, filter 0.1s; }
+    .btn:active { transform: scale(0.94); filter: brightness(1.2); }
+    .btn.num  { background: #2a2a3e; color: #fff; }
+    .btn.op   { background: #6c63ff; color: #fff; }
+    .btn.eq   { background: #a78bfa; color: #fff; }
+    .btn.fn   { background: #3a3a52; color: #ccc; }
+    .btn.zero { grid-column: span 2; }
+  </style>
+</head>
+<body>
+  <div class="calc">
+    <div class="display">
+      <div class="expr" id="expr"></div>
+      <div class="val"  id="val">0</div>
+    </div>
+    <div class="grid">
+      <button class="btn fn" onclick="clearAll()">AC</button>
+      <button class="btn fn" onclick="toggleSign()">+/-</button>
+      <button class="btn fn" onclick="percent()">%</button>
+      <button class="btn op" onclick="setOp('/')">÷</button>
+      <button class="btn num" onclick="num('7')">7</button>
+      <button class="btn num" onclick="num('8')">8</button>
+      <button class="btn num" onclick="num('9')">9</button>
+      <button class="btn op" onclick="setOp('*')">×</button>
+      <button class="btn num" onclick="num('4')">4</button>
+      <button class="btn num" onclick="num('5')">5</button>
+      <button class="btn num" onclick="num('6')">6</button>
+      <button class="btn op" onclick="setOp('-')">−</button>
+      <button class="btn num" onclick="num('1')">1</button>
+      <button class="btn num" onclick="num('2')">2</button>
+      <button class="btn num" onclick="num('3')">3</button>
+      <button class="btn op" onclick="setOp('+')">+</button>
+      <button class="btn num zero" onclick="num('0')">0</button>
+      <button class="btn num" onclick="dot()">.</button>
+      <button class="btn eq"  onclick="calculate()">=</button>
+    </div>
+  </div>
+  <script>
+    let cur = '0', prev = '', op = null, reset = false;
+    const V = () => document.getElementById('val');
+    const E = () => document.getElementById('expr');
+    function upd() { V().textContent = cur; }
+    function num(d) {
+      if (reset) { cur = '0'; reset = false; }
+      cur = cur === '0' ? d : cur + d;
+      upd();
+    }
+    function dot() {
+      if (reset) { cur = '0'; reset = false; }
+      if (!cur.includes('.')) cur += '.';
+      upd();
+    }
+    function setOp(o) {
+      if (op && !reset) calculate(false);
+      prev = cur; op = o; reset = true;
+      E().textContent = prev + ' ' + (o === '*' ? '×' : o === '/' ? '÷' : o);
+    }
+    function calculate(final = true) {
+      if (!op || !prev) return;
+      let a = parseFloat(prev), b = parseFloat(cur), r;
+      if (op === '/') r = b === 0 ? 'Error' : a / b;
+      else if (op === '*') r = a * b;
+      else if (op === '+') r = a + b;
+      else if (op === '-') r = a - b;
+      if (final) {
+        E().textContent = prev + ' ' + (op === '*' ? '×' : op === '/' ? '÷' : op) + ' ' + cur + ' =';
+        op = null;
+      }
+      cur = String(parseFloat(r.toFixed(10)));
+      reset = true;
+      upd();
+    }
+    function deleteLast() {
+      if (reset) return;
+      cur = cur.slice(0, -1);
+      if (cur === '' || cur === '-') cur = '0';
+      upd();
+    }
+    function clearAll() { cur = '0'; prev = ''; op = null; reset = false; E().textContent = ''; upd(); }
+    function toggleSign() { cur = String(-parseFloat(cur)); upd(); }
+    function percent() { cur = String(parseFloat(cur) / 100); upd(); }
+  </script>
+</body>
+</html>
